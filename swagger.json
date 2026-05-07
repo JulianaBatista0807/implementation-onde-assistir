@@ -1,0 +1,123 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API Onde Assistir",
+    "version": "1.0.0",
+    "description": "API REST para descobrir onde assistir séries e filmes baseado em suas assinaturas."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Servidor Local"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/usuarios": {
+      "post": {
+        "summary": "Registra um novo usuário",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string" },
+                  "senha": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Usuário criado com sucesso" }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "summary": "Autentica o usuário e devolve um token JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string" },
+                  "senha": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login realizado com sucesso (retorna o token JWT)" }
+        }
+      }
+    },
+    "/plataformasUsuarios": {
+      "post": {
+        "summary": "Salva as preferências de assinatura do usuário",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "type": "string" },
+                "example": ["Prime Video", "Max"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Plataformas cadastradas com sucesso" }
+        }
+      }
+    },
+    "/busca": {
+      "get": {
+        "summary": "Busca por uma série e informa disponibilidade baseada nas assinaturas",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "titulo",
+            "schema": { "type": "string" },
+            "required": true,
+            "description": "Nome do título para buscar"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado da busca",
+            "content": {
+              "application/json": {
+                "example": {
+                  "titulo": "House",
+                  "opcoes": [
+                    { "plataforma": "Prime Video", "assinante": true },
+                    { "plataforma": "Max", "assinante": false },
+                    { "plataforma": "Globoplay", "assinante": false }
+                  ],
+                  "mensagem": "Você já possui assinatura para assistir a este título!"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
